@@ -1,0 +1,25 @@
+name: Mirror WAHA Plus to GHCR
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 0'
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login Docker Hub (WAHA)
+        run: echo "dckr_pat_XMW_qYrCXxKEPSGq5F5DYUR_TcI" | docker login -u devlikeapro --password-stdin
+
+      - name: Pull WAHA Plus
+        run: docker pull devlikeapro/waha-plus:latest
+
+      - name: Login GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Tag for GHCR
+        run: docker tag devlikeapro/waha-plus:latest ghcr.io/${{ github.repository_owner }}/waha-plus:latest
+
+      - name: Push to GHCR
+        run: docker push ghcr.io/${{ github.repository_owner }}/waha-plus:latest
