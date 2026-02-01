@@ -1,0 +1,38 @@
+name: Mirror WAHA Plus to GHCR
+
+on:
+  schedule:
+    - cron: '0 4 * * 0'  # Todo domingo às 4h
+  workflow_dispatch:  # Permite rodar manualmente
+
+env:
+  DOCKERHUB_USER: devlikeapro
+  DOCKERHUB_TOKEN: dckr_pat_9P4XgFPvBBdXODoaluo02tVjGpA
+  SOURCE_IMAGE: devlikeapro/waha-plus:latest
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Login to Docker Hub
+        run: echo "${{ env.DOCKERHUB_TOKEN }}" | docker login -u "${{ env.DOCKERHUB_USER }}" --password-stdin
+
+      - name: Pull WAHA Plus
+        run: docker pull ${{ env.SOURCE_IMAGE }}
+
+      - name: Login to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Tag and Push to GHCR
+        run: |
+          docker tag ${{ env.SOURCE_IMAGE }} ghcr.io/${{ github.repository_owner }}/waha-plus:latest
+          docker push ghcr.io/${{ github.repository_owner }}/waha-plus:latest
+
+      - name: Logout
+        run: |
+          docker logout
+          docker logout ghcr.io
